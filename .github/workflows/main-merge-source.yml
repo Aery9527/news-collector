@@ -1,0 +1,23 @@
+name: Main merge source
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize, edited]
+
+permissions: {}
+
+jobs:
+  main-from-develop:
+    name: Main PR from develop
+    runs-on: ubuntu-latest
+    steps:
+      - name: 驗證 pull request 的來源分支
+        env:
+          HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+        run: |
+          if [[ "$HEAD_REPOSITORY" != "$GITHUB_REPOSITORY" || "$HEAD_REF" != develop ]]; then
+            printf '%s\n' '合入 main 的 pull request 必須來自本儲存庫的 develop 分支。' >&2
+            exit 1
+          fi
